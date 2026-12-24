@@ -1526,7 +1526,7 @@ $('fi').onchange=async e=>{
       return [r[0],r[1],r[2],r[3],r[4],r[5],gi[k],r[6]]});
     BASE={g:gl,r:rows,d:out.date};
     setData(BASE);
-    try{localStorage.setItem(SK,JSON.stringify(BASE));$('rs').hidden=false}catch(x){}
+    BASE.at=Date.now();try{localStorage.setItem(SK,JSON.stringify(BASE));$('rs').hidden=false}catch(x){}setTimeout(()=>{if(window.upfStamp)upfStamp()},300);
     try{window.pvSave&&window.pvSave(f,out.date,raw).catch(()=>toast('PDF Preview: could not keep the PDF on this device'))}catch(x){}
     run();otRender();pushCloud(BASE);if(CLOUD)$('rs').hidden=true;
     const u=$('us');u.textContent='Updated: '+rows.length.toLocaleString()+' items. '+u.textContent;toast('Stock loaded: '+rows.length.toLocaleString()+' items',3500);
@@ -3778,9 +3778,11 @@ html #pv .paper, html #pv .paper :is(div,span,b,small,p,td,th,h1,h2,h3){color:#0
 <script>
 async function upfStamp(){
   let at=0;try{at=(JSON.parse(localStorage.getItem('pf_data_v1')||'null')||{}).at||0}catch(e){}
-  if(!at){try{at=((await idbGet())||{}).at||0}catch(e){}}
+  if(!at){try{const db=await new Promise((ok,no)=>{const r=indexedDB.open('upf_stock_pdf',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=no});
+    at=await new Promise((ok,no)=>{const q=db.transaction('files').objectStore('files').get('stock');q.onsuccess=()=>ok((q.result||{}).at||0);q.onerror=no});db.close()}catch(e){}}
   let el=document.getElementById('stamp');if(!el){el=document.createElement('div');el.id='stamp';document.getElementById('top').after(el)}
-  el.hidden=!at;if(!at)return;
+  let has=false;try{has=!!localStorage.getItem('pf_data_v1')}catch(e){}
+  el.hidden=!at&&!has;if(!at){el.className='old';el.textContent='Stock upload date not recorded \u00b7 upload the stock PDF again';return}
   const d=new Date(at),day=x=>Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()),n=Math.round((day(new Date())-day(d))/864e5);
   const when=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   el.className=n>0?'old':'';
