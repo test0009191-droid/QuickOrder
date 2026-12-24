@@ -1,0 +1,10 @@
+const C='upf-offline-v1';
+const C3='https://cdnjs.cloudflare.com/ajax/libs/';
+const LIBS=[C3+'pdf.js/3.11.174/pdf.min.js',C3+'pdf.js/3.11.174/pdf.worker.min.js',C3+'jspdf/2.5.1/jspdf.umd.min.js',C3+'xlsx/0.18.5/xlsx.full.min.js'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(LIBS.map(u=>c.add(u).catch(()=>{})))))});
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+const save=(req,res)=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(C).then(c=>c.put(req,copy))}return res};
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+  if(u.origin===location.origin)e.respondWith(fetch(r).then(x=>save(r,x)).catch(()=>caches.match(r,{ignoreSearch:true})));
+  else if(/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host))e.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>save(r,x))));
+});
