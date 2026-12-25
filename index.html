@@ -587,7 +587,36 @@ body.navhide #tray{bottom:calc(10px + env(safe-area-inset-bottom))!important}
  #tiles .tile.all *{color:var(--tx)!important}
  #tiles .tile.all:hover{border-color:var(--ac)!important}
 }
-</style></head>
+</style><style id="upf-motion">
+.emptybox .eico svg{width:76px;height:86px;display:block;margin:0 auto 6px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.eico .pg,.eico .fold{stroke:var(--mut);stroke-width:2.5}
+.eico .ln{stroke:var(--mut);stroke-width:3.5;opacity:.3}
+.eico .scan{stroke:var(--ac);stroke-width:3}
+@media (prefers-reduced-motion:no-preference){
+.emptybox:not([hidden]){animation:upfIn .5s cubic-bezier(.2,.8,.2,1) both}
+.eico .scan{animation:upfScan 2.8s ease-in-out infinite}
+.eico .ln{animation:upfRead 2.8s ease-in-out infinite}
+.eico .ln:nth-of-type(4){animation-delay:.25s}.eico .ln:nth-of-type(5){animation-delay:.5s}.eico .ln:nth-of-type(6){animation-delay:.75s}
+#fin:not([hidden]),#inv:not([hidden]),#calc:not([hidden]),#codes:not([hidden]),#acct:not([hidden]),#ordv:not([hidden]){animation:upfFade .25s ease-out}
+#pvOverlay:not([hidden]){animation:upfIn .28s ease-out}
+.btn,#bn button{transition:transform .12s ease,color .2s ease}
+.btn:active,#bn button:active{transform:scale(.96)}
+}
+@keyframes upfIn{from{opacity:0;transform:translateY(12px)}}
+@keyframes upfFade{from{opacity:0}}
+@keyframes upfScan{0%,100%{transform:translateY(0)}50%{transform:translateY(58px)}}
+@keyframes upfRead{0%,100%{opacity:.3}30%{opacity:.9}60%{opacity:.3}}
+</style>
+<style id="upf-tapcopy">
+.pvPage{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pvTap{position:absolute;pointer-events:none;background:rgba(200,16,46,.22);border:2px solid #c8102e;border-radius:3px;animation:upfTap .7s ease-out forwards}
+@keyframes upfTap{60%{opacity:1}to{opacity:0}}
+#pv .paper .pp-t tr>:first-child{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;min-width:4ch;width:1%}
+#toast{z-index:20000!important}
+#pv .pp-t td.mono{cursor:pointer;-webkit-tap-highlight-color:rgba(200,16,46,.25)}
+#pv .pp-t td.mono:active{background:rgba(200,16,46,.18)}
+</style>
+</head>
 
 <body>
 <div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -634,7 +663,7 @@ body.navhide #tray{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 <button class="mi" data-t="calc">QuickCalc</button>
 <button class="mi" data-t="codes">Lookup</button>
 <button class="mi" data-t="acct">Account Details</button>
-<button class="mi" id="openAlternatives">Alternatives</button><button class="mi" id="up">Upload stock PDF</button><button class="mi" id="openPdfPreview">PDF Preview</button><button class="mi" id="openPriceFinder" hidden>Price Value</button><button class="mi" id="openInvoiceChecker" hidden>Invoice Studio</button><input type="file" id="fi" accept="application/pdf,.pdf" hidden><button class="mi" id="rs" hidden>Clear stock data</button>
+<button class="mi" id="openAlternatives">Alternatives</button><button class="mi" id="up">Upload stock PDF</button><button class="mi" id="openPdfPreview">Stock PDF</button><button class="mi" id="openPriceFinder" hidden>Price Value</button><button class="mi" id="openInvoiceChecker" hidden>Invoice Studio</button><input type="file" id="fi" accept="application/pdf,.pdf" hidden><button class="mi" id="rs" hidden>Clear stock data</button>
 </div>
 <div id="fctl" hidden>
 <div class="crumb"><button id="bk" class="btn">&larr; Categories</button><b id="ct"></b></div>
@@ -646,7 +675,7 @@ body.navhide #tray{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 <div class="hero"><h2>What are you looking for?</h2><p>Browse products by category, copy item codes, add prices and create order forms.</p>
 <div class="sb hs"><input id="hq" type="search" placeholder="Search all products by name or code" autocomplete="off"></div>
 <button type="button" id="newOrd" class="btn pri" style="width:100%;min-height:52px;font-size:16px;margin-top:12px">＋ Create an order</button></div>
-<div id="emptyBox" class="emptybox" hidden><div class="eico">&#128230;</div><h3>Add your stock list to begin</h3><p>Upload your stock report as a PDF. The list is kept on this device only.</p><button type="button" class="btn pri" id="emptyUp">Upload stock PDF</button><p class="emsg" id="emptyMsg" aria-live="polite"></p></div>
+<div id="emptyBox" class="emptybox" hidden><div class="eico" aria-hidden="true"><svg viewBox="0 0 96 108"><path class="pg" d="M14 6h48l20 20v76H14z"/><path class="fold" d="M62 6v20h20"/><path class="ln" d="M28 44h40"/><path class="ln" d="M28 58h40"/><path class="ln" d="M28 72h40"/><path class="ln" d="M28 86h26"/><path class="scan" d="M8 36h80"/></svg></div><h3>Add your stock list to begin</h3><p>Upload your stock report as a PDF. The list is kept on this device only.</p><button type="button" class="btn pri" id="emptyUp">Upload stock PDF</button><p class="emsg" id="emptyMsg" aria-live="polite"></p></div>
 <div class="sec" id="secCat">Browse by category</div>
 <div class="tiles" id="tiles"></div>
 <div class="stockline"><span id="stockInfo"></span><button type="button" class="lnk" id="homeUp">Update stock PDF</button></div>
@@ -673,29 +702,31 @@ body.navhide #tray{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 <div id="acSum" class="otprs"></div><div class="sm" id="acHint" style="margin:0 0 8px" hidden>Press and hold an account you added to delete it.</div><div id="acList"></div>
 </div></section>
 <section id="codes" hidden><div class="wrap otwrap">
-<h2 style="margin:2px 0 5px;font-size:20px">Lookup</h2>
-<p style="margin:0 0 14px;color:var(--mut);font-size:13px">Add an order PDF or a photo. Every product in it is found, checked against stock, and ready to copy.</p>
-<label id="otDrop" class="otdrop" tabindex="0" style="position:relative"><b>Tap to choose a PDF or photo</b><span>or drag and drop</span><input type="file" id="otFile" accept="application/pdf,.pdf,image/*" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label>
-<div class="otbtns" style="margin:10px 0 4px;align-items:center"><label class="btn pri" id="otCamBtn" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;gap:6px">&#128247; Take photo<input type="file" id="otCam" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
-
-<div class="otpc"><label><input type="checkbox" id="otPrChk"> Prices</label>
-<div id="otPrBox" hidden>
-<label class="f" for="otPrAcc">Store (optional: shows that store's Price Value price: before discount, discount and after discount)</label><select id="otPrAcc" style="width:100%;flex:none;margin-bottom:8px"></select>
-<textarea id="otPrTxt" placeholder="Paste barcodes / item codes here (as many as you want, one per line or separated by spaces or commas)" spellcheck="false" autocomplete="off"></textarea>
-<div class="otbtns" style="margin:8px 0 0"><button type="button" class="btn" id="otPrCopy">Copy code + price</button><button type="button" class="btn" id="otPrClr">Clear</button></div>
-<div id="otPrSum" class="otprs"></div><div id="otPrOut"></div>
-</div></div>
+<h2 style="margin:2px 0 4px;font-size:20px">Lookup</h2>
+<p style="margin:0 0 12px;color:var(--mut);font-size:13px">Scan items or open an order PDF, then create the order.</p>
+<button type="button" class="btn pri" id="lkScan">&#9635; Scan barcode</button>
+<div class="lkrow">
+<label id="otDrop" class="btn lkbtn" tabindex="0">&#128196; Order PDF<input type="file" id="otFile" accept="application/pdf,.pdf,image/*" multiple></label>
+<label class="btn lkbtn" id="otCamBtn">&#128247; Take photo<input type="file" id="otCam" accept="image/*" capture="environment"></label>
+</div>
 <div id="otMsg" class="otmsg"></div>
 <div id="otOut" hidden>
-<div class="otsum" id="otSum"></div> <div class="chips" id="otFilt"></div>
-<div class="otbtns"><button class="btn pri" id="otCopy">Copy all codes</button><button class="btn" id="otCopyQ">Copy code + qty</button><button class="btn" id="otCopyC">Copy comma separated</button><button class="btn" id="otClear">Clear</button></div>
-<textarea id="otTxt" readonly hidden></textarea>
+<div class="otsum" id="otSum"></div><div class="chips" id="otFilt"></div>
 <div id="otList"></div>
-</div></div></section>
+<div class="lkact"><button type="button" class="btn pri" id="lkOrder">Create order</button><button type="button" class="btn" id="otClear">Clear</button></div>
+</div>
+<div class="otpc" style="margin-top:14px"><label><input type="checkbox" id="otPrChk"> Check prices</label>
+<div id="otPrBox" hidden>
+<label class="f" for="otPrAcc">Store (optional)</label><select id="otPrAcc" style="width:100%;flex:none;margin-bottom:8px"></select>
+<textarea id="otPrTxt" placeholder="Type or paste barcodes / item codes" spellcheck="false" autocomplete="off"></textarea>
+<div class="otbtns" style="margin:8px 0 0"><button type="button" class="btn" id="otPrClr">Clear</button></div>
+<div id="otPrSum" class="otprs"></div><div id="otPrOut"></div>
+</div></div>
+</div></section>
 <nav id="bn" aria-label="Main">
 <button type="button" data-n="cat" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Catalogue</button>
 <button type="button" data-n="ord"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Order<span class="bdg" hidden>0</span></button>
-<button type="button" data-n="codes"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Lookup</button>
+<button type="button" data-n="pdf"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Stock PDF</button>
 <button type="button" data-n="acct"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .7 3.5 2.5 3.5 5.6"/></svg>Accounts</button>
 </nav>
 <div id="tray"><div class="wrap"><span id="tn"></span><button id="tac" type="button" class="btn" style="max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button><button id="vw" class="btn">Edit order</button><button id="pd" class="btn pri">View</button><button id="cl" class="btn">Clear</button></div></div>
@@ -1488,8 +1519,8 @@ async function otReadPdf(file,onProg){
     const lines=[];let cur=null;
     for(const it of its){if(cur&&Math.abs(cur.y-it.y)<2)cur.it.push(it);else{cur={y:it.y,it:[it]};lines.push(cur)}}
     lines.forEach(L=>L.it.sort((a,b)=>a.x-b.x));
-    let qx=null; // where the Qty column sits on this page
-    for(const L of lines){const h=L.it.find(i=>/^(qty|quantity)$/i.test(i.s));if(h&&L.it.some(i=>/^(code|item\s*code|description)$/i.test(i.s))){qx=h.x+h.w/2;break}}
+    let qx=null,px=null,dx=null; // Qty centre, Price and Disc right edges
+    for(const L of lines){const h=L.it.find(i=>/^(qty|quantity)$/i.test(i.s));if(h&&L.it.some(i=>/^(code|item\s*code|description)$/i.test(i.s))){qx=h.x+h.w/2;const hp=L.it.find(i=>/^price$/i.test(i.s)),hd=L.it.find(i=>/^disc/i.test(i.s));if(hp)px=hp.x+hp.w;if(hd)dx=hd.x+hd.w;break}}
     for(const L of lines){
       if(/^(account no|sales code|signature|date:|created)/i.test(L.it.map(i=>i.s).join(' ')))continue;
       const had=out.length,txt=L.it.map(i=>i.s).join(' ');
@@ -1498,7 +1529,8 @@ async function otReadPdf(file,onProg){
           if(!OTCODE(tok))continue;
           let q='';
           if(qx!==null){let best=null;for(const o of L.it){if(o===it||!/^\d+(\.\d+)?$/.test(o.s))continue;const d=Math.abs(o.x+o.w/2-qx);if(d<=30&&(best===null||d<best.d))best={d,s:o.s}}if(best)q=best.s}
-          out.push({c:tok,q});
+          const col=e=>{if(e===null)return '';const o=L.it.find(o=>o!==it&&/^[\d,]+(\.\d+)?$/.test(o.s)&&Math.abs(o.x+o.w-e)<=4);return o?o.s.replace(/,/g,''):''};
+          out.push({c:tok,q,p:col(px),d:col(dx)});
         }
       }
       if(out.length===had&&/(?<![A-Z0-9])\d{9,16}(?![A-Z0-9])/i.test(txt)){
@@ -1761,7 +1793,7 @@ function otBinarize(c){
 }
 function otUniq(list){
   const m=new Map();
-  for(const x of list){const o=m.get(x.c);if(!o)m.set(x.c,{c:x.c,q:x.q||'',flag:x.flag||'',raw:x.raw||''});else{if(!o.q&&x.q)o.q=x.q;if(o.flag&&!x.flag){o.flag='';o.raw=''}}}
+  for(const x of list){const o=m.get(x.c);if(!o)m.set(x.c,{c:x.c,q:x.q||'',flag:x.flag||'',raw:x.raw||''});else{if(!o.q&&x.q)o.q=x.q;if(!o.p&&x.p){o.p=x.p;o.d=x.d}if(o.flag&&!x.flag){o.flag='';o.raw=''}}}
   return [...m.values()];
 }
 function otToCanvas(src,w,h,max){
@@ -1809,8 +1841,8 @@ async function otOcrPdf(file,onMsg){
 function otMerge(list){
   const seen=new Map(OTC.map(x=>[x.c,x]));
   list.forEach(x=>{
-    if(seen.has(x.c)){OTD++;const o=seen.get(x.c);if(!o.q&&x.q)o.q=x.q;if(o.flag&&!x.flag)o.flag=''}
-    else{const n={c:x.c,q:x.q,flag:x.flag||'',raw:x.raw||'',sugg:x.sugg,text:x.text};OTC.push(n);seen.set(x.c,n)}
+    if(seen.has(x.c)){OTD++;const o=seen.get(x.c);if(!o.q&&x.q)o.q=x.q;if(!o.p&&x.p){o.p=x.p;o.d=x.d}if(o.flag&&!x.flag)o.flag=''}
+    else{const n={c:x.c,q:x.q,p:x.p,d:x.d,flag:x.flag||'',raw:x.raw||'',sugg:x.sugg,text:x.text};OTC.push(n);seen.set(x.c,n)}
   });
 }
 let OTF='all',OTMAX=300;
@@ -1828,11 +1860,7 @@ function otRender(){
   $('otFilt').innerHTML=F.map(f=>'<button type="button" class="chip'+(OTF===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>').join('');
   $('otFilt').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{OTF=c.dataset.f;OTMAX=300;otRender()});
   const V=otView();
-  $('otCopyQ').hidden=!V.some(x=>x.q);
-  const lbl={all:'all',in:'in-stock',out:'out-of-stock',unk:'unlisted',chk:'to-check'}[OTF];
-  $('otCopy').textContent='Copy '+(OTF==='all'?'all':V.length.toLocaleString()+' '+lbl)+' codes';
-  $('otCopyQ').textContent='Copy code + qty'+(OTF==='all'?'':' ('+lbl+')');
-  $('otCopyC').textContent='Copy comma separated'+(OTF==='all'?'':' ('+lbl+')');
+  try{lkCount()}catch(e){}
   $('otList').innerHTML=V.slice(0,OTMAX).map(x=>{const r=CI.has(x.c)?R[CI.get(x.c)]:null,st=otStat(x);
     const q=r?(Number(r[3])||0):0;
     const badge=st==='in'?'<span class="otb in">In stock: '+q.toLocaleString()+' '+esc(r[4]||'')+'</span>':st==='out'?'<span class="otb out">Out of stock</span>':'<span class="otb unk">Not in list</span>';
@@ -1852,7 +1880,8 @@ async function otAddFiles(files){
       let found=[];
       if(isPdf){
         otMsg('Reading '+f.name+'...');
-        found=await otReadPdf(f,(p,n)=>otMsg('Reading '+f.name+': page '+p+' of '+n+'...'));
+        const saved=await lkReadSaved(f);
+        found=saved||await otReadPdf(f,(p,n)=>otMsg('Reading '+f.name+': page '+p+' of '+n+'...'));
         if(!found.length)found=await otOcrPdf(f,m=>otMsg(m));
       }else{
         found=await otOcrImage(f,m=>otMsg(m));
@@ -1866,7 +1895,7 @@ async function otAddFiles(files){
   }
   otRender();
   if(bad)otMsg(bad,'err');
-  else otMsg((OTC.length>before?'Done. Check the stock badges below, then copy.':'No new items were added.')+(OTNOTE?' '+OTNOTE:''),'ok');
+  else otMsg((OTC.length>before?'Done. Check the items, then tap Create order.':'No new items were added.')+(OTNOTE?' '+OTNOTE:''),'ok');
 }
 function otAddText(txt){
   const found=[];
@@ -1875,17 +1904,11 @@ function otAddText(txt){
     tk.forEach((k,i)=>{if(OTCODE(k)){const n=tk[i+1];found.push({c:k,q:n&&/^\d+(\.\d+)?$/.test(n)&&!OTCODE(n)?n:''})}});
   });
   if(!found.length){otMsg('No item codes found in the pasted text.','err');return}
-  otMerge(found);otRender();otMsg('Done. Tap "Copy all codes".','ok');
+  otMerge(found);otRender();otMsg('Done. Tap Create order.','ok');
 }
 async function otCopyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.focus();a.select();const ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}
-}
-async function otDoCopy(kind){
-  const V=otView().filter(x=>!x.text&&x.flag!=='pick');if(!V.length){toast('Choose the correct items first');return}
-  const t=kind==='q'?V.map(x=>x.c+'\t'+(x.q||'')).join('\n'):kind==='c'?V.map(x=>x.c).join(','):V.map(x=>x.c).join('\n');
-  if(await otCopyText(t)){$('otTxt').hidden=true;toast('Copied '+V.length.toLocaleString()+' code'+(V.length===1?'':'s'),2500)}
-  else{const a=$('otTxt');a.hidden=false;a.value=t;a.focus();a.select();toast('Could not copy automatically. Select the text below and copy it.',6000)}
 }
 $('otFile').onchange=e=>{otAddFiles(e.target.files);e.target.value=''};
 $('otCam').onchange=e=>{otAddFiles(e.target.files);e.target.value=''};
@@ -1943,14 +1966,8 @@ $('otPrChk').onchange=()=>{const on=$('otPrChk').checked;$('otPrBox').hidden=!on
 $('otPrTxt').addEventListener('input',otPrRender);
 $('otPrTxt').addEventListener('paste',()=>setTimeout(otPrRender,0));
 $('otPrClr').onclick=()=>{$('otPrTxt').value='';otPrRender();$('otPrTxt').focus()};
-$('otPrCopy').onclick=async()=>{
-  if(!OTPR.length)return;
-  const t=OTPR.map(x=>x.c+'\t'+(x.f>0?x.f:'')).join('\n');
-  if(await otCopyText(t))toast('Copied '+OTPR.length.toLocaleString()+' code'+(OTPR.length===1?'':'s')+' with prices',2500);
-  else toast('Could not copy automatically.',4000);
-};
-$('otCopy').onclick=()=>otDoCopy('l');$('otCopyQ').onclick=()=>otDoCopy('q');$('otCopyC').onclick=()=>otDoCopy('c');
-$('otClear').onclick=()=>{OTC=[];OTD=0;OTF='all';OTMAX=300;$('otTxt').hidden=true;otRender();otMsg('')};
+
+$('otClear').onclick=()=>{OTC=[];OTD=0;OTF='all';OTMAX=300;otRender();otMsg('')};
 /* ---- Store prices & discounts (saved on this device only) ---- */
 const CPK='upf_cp_v1';let CPD={a:{}},CPACC='',CPPEND=null,CPFILLED='';
 try{const o=JSON.parse(localStorage.getItem(CPK)||'null');if(o&&o.a&&typeof o.a==='object')CPD=o}catch(e){}
@@ -2111,7 +2128,7 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
     acctSave(Array.isArray(d.accounts)?d.accounts.filter(a=>a&&a.acc):[]);CPD=(d.customerPrices&&d.customerPrices.a&&typeof d.customerPrices.a==='object')?d.customerPrices:{a:{}};cpSave();acctRender();toast('Backup restored',3000)}
   catch(err){toast('That is not a valid UPF backup file',3500)}};
 /* ---- Account details: defaults + your own additions ---- */
-const ACCT_DEFAULT=[["203551","Carrefour Al Saqr Abd M, Abu Dhabi"],["203553","Carrefour Marina Mall Abd, Abu Dhabi"],["238725","Carrefour Dalma Mall Musaffah, Abu Dhabi"],["215522","Carrefour Deerfield, Abu Dhabi"],["252056","Carrefour Baniyas Island, Abu Dhabi"],["220687","Geant Yas Mall Hyper Market, Abu Dhabi"],["230892","Carrefour Masdar City Center, Abu Dhabi"],["203538","Carrefour Ajman City Center, Ajman"],["230904","Carrefour Al Tallah Mall, Ajman"],["232494","Carrefour Al Murad Mall, Ajman"],["203536","Carrefour Al Ain Jimi Mall, Al Ain"],["214480","Carrefour Market Sorouh Mall, Al Ain"],["228649","Carrefour Al Ain Mall, Al Ain"],["232506","Carrefour Al Ain Al Bawadi, Al Ain"],["227173","Carrefour Festival City, Dubai"],["203548","Carrefour Al Shindagha, Dubai"],["219966","Carrefour Burjuman Center, Dubai"],["203546","Carrefour Deira, Dubai"],["218829","Carrefour Century Mall, Dubai"],["221425","Carrefour Al Ghurair Center, Dubai"],["242597","Carrefour Mirdif, Dubai"],["255266","Carrefour Qusais Madina Mall, Dubai"],["223205","Carrefour Meaisem City Center, Dubai"],["219246","Carrefour Mall of Emirates, Dubai"],["223569","Geant HyperMarket Dragon Mart, Dubai"],["217458","Fu Com LLC Ibn Battuta, Dubai"],["228416","Carrefour Wafi Mall, Dubai"],["230967","Carrefour City Land Mall, Dubai"],["231555","Carrefour Quoz Supermarket, Dubai"],["252315","Carrefour Fujairah Safeer, Fujairah"],["224267","Geant Fujairah Mall, Fujairah"],["254783","Carrefour Fujairah City Center, Fujairah"],["203545","Carrefour RAK Manar Mall, Ras Al Khaimah"],["252207","Carrefour RAK Al Naeem Center, Ras Al Khaimah"],["203542","Carrefour Sharjah, Sharjah"],["233090","Carrefour MAF Bahrain, Bahrain"],["228655","MAF Hypermarket S.P.C. – Bahrain Mall, Bahrain"],["229124","MAF Hypermarkets – Manama Mall, Bahrain"],["229125","MAF Hypermarket – Nass, Bahrain"],["229126","MAF Hypermarket – Muharaq, Bahrain"],["229726","CID Group SAS – Coubeche Int. Dis Group, Dubai"],["203540","Carrefour Doha City Center, Doha"],["228917","Carrefour Landmark – Doha 3, Doha"],["224917","Carrefour No. 2 Doha – Villaggio, Doha"],["225837","Carrefour Mall of Qatar, Doha"],["231896","Carrefour Al Wakra, Doha"],["223034","Carrefour Duhok Family Mall, Iraq"],["223038","Carrefour Erbil Family Mall, Iraq"],["224644","Carrefour Tablo Mall, Iraq"],["226222","Carrefour Sulaymania Mall, Iraq"],["251959","MAF Hyper-Mkt Jordan L.L.C., Jordan"],["252053","Geant Kuwait 360 Mall, Kuwait"],["223643","Carrefour Kuwait, Kuwait"],["226946","Mina Abdullah Warehouse – KGL Kuwait, Kuwait"],["229211","MAF Retail Kuwait – Central Market WLL, Kuwait"],["230046","MAF Hypermarkets – Sulaibikhat Market, Kuwait"],["230058","MAF Hypermarkets – Hawalli Branch, Kuwait"],["230059","MAF Hypermarkets – Jleeb Branch, Kuwait"],["230023","MAF Hypermarkets – Farwaniya Branch, Kuwait"],["203550","Carrefour Seeb, Muscat"],["215240","Carrefour Salalah, Muscat"],["224336","Carrefour Nizwa, Muscat"],["229763","Carrefour Hypermarket MAF (Barka), Muscat"],["236902","Carrefour Muscat Qurum, Muscat"],["251829","Carrefour Sohar, Muscat"],["229014","Carrefour Sur, Muscat"],["214489","Carrefour Grand Mall, Muscat"],["230224","Carrefour Al Araimi Boulevard, Muscat"],["235926","Carrefour Mall of Oman, Muscat"],["230191","Carrefour Sohar City Center, Muscat"],["230560","Carrefour China Down Town, Muscat"],["235007","Al Zahia Mall, Dubai"],["236632","Al Reem Mall, Dubai"],["233310","Geant Al Khawaneej, Dubai"],["236635","Geant Dubai Hills, Dubai"],["242116","Al Mafraq, Abu Dhabi"],["235361","Mr. Sunil – Sample Account"],["242093","DC / Salesman 101652 (BOSS)"]];
+const ACCT_DEFAULT=[];
 const ACK='upf_accts_v1';
 function acctCustom(){try{const a=JSON.parse(localStorage.getItem(ACK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function acctSave(a){try{localStorage.setItem(ACK,JSON.stringify(a))}catch(e){toast('Could not save on this device')}}
@@ -2227,10 +2244,11 @@ function previewPdf(){
    +(note?'<div class="pp-n"><span>Notes</span> '+esc(note)+'</div>':'')
    +'<div class="pp-w"><table class="pp-t"><thead><tr><th>#</th><th>Code</th><th>Description</th><th>Packing</th><th>Qty</th><th>UOM</th><th>Price</th><th>Disc %</th><th>'+(cols?'Net amt':'Net amount')+'</th>'+(cols?'<th>VAT 5%</th><th>Total</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="pp-tot">'+tot+'</div><div class="pp-s"><span>Signature</span>'+(sig?'<img src="'+sig+'" alt="">':'<i></i>')+'</div></div>'
-   +'<p class="order-note">Preview of the order PDF. Page breaks in the downloaded file may differ slightly.</p>';
+   +'<p class="order-note">Tap a code to copy it. Preview of the order PDF. Page breaks in the downloaded file may differ slightly.</p>';
   $('pvd').textContent=dlg?'Download PDF':'Add details & download PDF';$('pv').hidden=false;
 }
 function setVat(v){ORDVAT=v;$('ovat').checked=v;$('pvat').checked=v;if(!$('pv').hidden)previewPdf();if(SCR==='ord')ordRender()}
+$('orderView').addEventListener('click',e=>{const c=e.target.closest('.pp-t td.mono');if(c)copyCode(c.textContent.trim())});
 $('opv').onclick=previewPdf;$('pvd').onclick=()=>{$('pv').hidden=true;if(!$('ov').hidden)$('ogo').click();else openOrder()};
 $('ovat').onchange=()=>setVat($('ovat').checked);$('pvat').onchange=()=>setVat($('pvat').checked);
 $('pd').onclick=previewPdf;$('pvc').onclick=closePv;$('pvd').onclick=()=>{closePv();openOrder()};
@@ -2241,7 +2259,7 @@ function buildPdf(jsPDF,list,order){
   const doc=new jsPDF({unit:'mm',format:'a4'});
   const M=12,H=297,W=186,R=M+W,vat5=!!order.vat,vatOn=vat5,bbase=billBase(list),bf=billFrac(bbase),fs=vatOn?7.5:8.5;
   const NAVY=[38,56,77],INK=[0,0,0],TXT=[0,0,0],MUT=[45,45,45],RED=[200,16,46],BOX=[248,250,252],LINE=[225,230,237];
-  const CW=vatOn?[6,23,38,30,9,9,15,11,16,13,16]:[8,25,46,38,10,10,17,13,19];
+  const CW=vatOn?[9,23,35,30,9,9,15,11,16,13,16]:[10,25,44,38,10,10,17,13,19];
   const LB=['#','CODE','DESCRIPTION','PACKING','QTY','UOM','PRICE','DISC %',vatOn?'NET AMT':'NET AMOUNT'].concat(vatOn?['VAT 5%','TOTAL']:[]);
   const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const font=(size,color,style,face)=>{doc.setFont(face||'helvetica',style||'normal');doc.setFontSize(size);doc.setTextColor(...color)};
@@ -2274,7 +2292,7 @@ function buildPdf(jsPDF,list,order){
     const extra=[m&&m.brand?'Brand: '+m.brand:'',m&&m.size?'Size: '+m.size:''].filter(Boolean).join(' | ');
     const cells=[String(idx+1),String(r[0]),r[1]+(extra?'\n'+extra:''),String(r[2]||'-'),String(qty||'-'),String(r[4]||''),price!==''?fmt(pn):'',discount!==''||bf?String(billDn(dn,bf)):'0',has?fmt(amt):'']
       .concat(vatOn?[has?fmt(vl):'',has?fmt(Math.round((amt+vl)*100)/100):'']:[]);
-    const ls=cells.map((t,i)=>{doc.setFont('helvetica',i===1?'bold':'normal');doc.setFontSize(fs);return doc.splitTextToSize(t,CW[i]-2.5)});
+    const ls=cells.map((t,i)=>{doc.setFont('helvetica',i===1?'bold':'normal');doc.setFontSize(fs);return i===0?[t]:doc.splitTextToSize(t,CW[i]-2.5)});
     const h=Math.max(...ls.map(l=>l.length),1)*3.8+4;
     if(!room(h))tableHead();
     if(idx%2){doc.setFillColor(...BOX);doc.rect(M,y,W,h,'F')}
@@ -2295,6 +2313,7 @@ function buildPdf(jsPDF,list,order){
   font(9,TXT);doc.text('Signature',M,y);
   if(order.sig){try{doc.addImage(order.sig,'PNG',M+19,y-14,45,18)}catch(e){}}
   else{doc.setDrawColor(152,162,179);doc.line(M+19,y+1,M+75,y+1)}
+  lkEmbed(doc,list,order);
   const n=doc.getNumberOfPages();
   for(let p=1;p<=n;p++){doc.setPage(p);font(8,MUT);doc.text('Page '+p+' of '+n,R,H-6,{align:'right'})}
   return doc;
@@ -2475,7 +2494,7 @@ bindMic($('qMic'),q,()=>{CUR=null;VIEW=false;screen('list');run()});
 })();
 
 
-document.querySelectorAll('#bn [data-n]').forEach(b=>b.onclick=()=>{if(b.dataset.n==='ord'){showOrder();return}const m=document.querySelector('.mi[data-t="'+b.dataset.n+'"]');if(m)m.click();window.scrollTo(0,0)});
+document.querySelectorAll('#bn [data-n]').forEach(b=>b.onclick=()=>{if(b.dataset.n==='ord'){showOrder();return}if(b.dataset.n==='pdf'){document.getElementById('openPdfPreview').click();return}const m=document.querySelector('.mi[data-t="'+b.dataset.n+'"]');if(m)m.click();window.scrollTo(0,0)});
 (function(){const bn=document.getElementById('bn');if(!bn)return;let last=window.scrollY||0,tick=false,typing=false;
  function set(h){bn.classList.toggle('hide',h);document.body.classList.toggle('navhide',h)}
  function upd(){tick=false;if(typing)return;const y=window.scrollY||0,d=y-last;if(y<30||d<-10)set(false);else if(d>10)set(true);if(Math.abs(d)>10)last=y}
@@ -2675,7 +2694,7 @@ if(CLOUD){$('rs').hidden=true;pullCloud();setInterval(pullCloud,60000);document.
 </style>
 <div id="pvOverlay" hidden>
 <div class="pvTop">
-<div class="pvHead"><strong>PDF Preview</strong><button class="btn" id="pvClose">&#10005; Close</button></div>
+<div class="pvHead"><strong>Stock PDF</strong><button class="btn" id="pvClose">&#10005; Close</button></div>
 <div class="pvSearch"><input id="pvQ" type="search" placeholder="Type barcode or description" autocomplete="off" spellcheck="false" inputmode="search"><button class="btn" id="pvX" type="button" aria-label="Clear search">&times;</button></div>
 <div class="pvMetaLine" id="pvMeta"></div>
 </div>
@@ -2772,6 +2791,29 @@ function mark(d){
   }
   return actEl;
 }
+function codeAt(e){
+  const d=e.target.closest('.pvPage');if(!d||!d._l)return null;
+  const c=d._l,box=d.getBoundingClientRect(),px=e.clientX-box.left,py=e.clientY-box.top;
+  if(PV.allFor!==R||PV.allN!==R.length){PV.allFor=R;PV.allN=R.length;PV.allSet=new Set(R.map(r=>String(r[0]).replace(/\s+/g,'')))}
+  for(const l of c.lines){
+    const code=lead(l,PV.allSet);if(!code)continue;
+    let got='',x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const i of l.it){
+      const t=pdfjsLib.Util.transform(c.vp.transform,i.transform),h=Math.hypot(t[2],t[3]);
+      x0=Math.min(x0,t[4]);x1=Math.max(x1,t[4]+i.width*c.scale);y0=Math.min(y0,t[5]-h);y1=Math.max(y1,t[5]+h*.35);
+      got+=i.str.replace(/\s+/g,'');if(got.length>=code.length)break;
+    }
+    if(px>=x0-8&&px<=x1+8&&py>=y0-3&&py<=y1+3)return{code,d,x0,x1,y0,y1};
+  }
+  return null;
+}
+$('pvStage').addEventListener('click',e=>{
+  const h=codeAt(e);if(!h)return;
+  const f=document.createElement('div');f.className='pvTap';
+  f.style.cssText='left:'+(h.x0-4)+'px;top:'+(h.y0-1)+'px;width:'+(h.x1-h.x0+8)+'px;height:'+(h.y1-h.y0+2)+'px';
+  h.d.appendChild(f);setTimeout(()=>f.remove(),700);
+  copyCode(h.code);
+});
 function setPg(p){PV.page=p;$('pvPg').value=p;$('pvPrev').disabled=p<=1;$('pvNext').disabled=p>=PV.n}
 function decorate(scroll){
   let a=null;for(const d of $('pvStage').children){const m=mark(d);if(m)a=m}
@@ -3062,6 +3104,132 @@ body:has(#ordv:not([hidden]) #ordBody.gm) header,body:has(#ordv:not([hidden]) #o
 #ordBody .gbar input{width:100%;min-width:0;height:44px!important;margin:0;box-sizing:border-box;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);font-size:16px;text-align:center}
 #ordBody .gbar>.btn{height:44px!important;min-height:44px!important;margin:0;border-radius:11px;font-weight:700}
 </style>
+<style>
+#lkScan{width:100%;min-height:56px;font-size:17px}
+.lkrow,.lkact{display:flex;gap:8px;margin:8px 0}
+.lkbtn{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;cursor:pointer}
+.lkbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+#otDrop.over{border-color:var(--ac);color:var(--ac)}
+.lkact{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--bg);padding:8px 0}
+.lkact .btn{min-height:48px}.lkact .pri{flex:1}
+#lkCam{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column}
+#lkCam[hidden]{display:none}
+#lkCam video{flex:1;min-height:0;width:100%;object-fit:cover}
+#lkCam .lkline{position:absolute;left:8%;right:8%;top:42%;height:2px;background:#f33}
+#lkCam .lkfoot{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+#lkLast{min-height:40px;text-align:center}
+</style>
+<div id="lkCam" hidden><video id="lkVid" playsinline muted autoplay></video><div class="lkline"></div>
+<div class="lkfoot"><div id="lkLast">Point the camera at a barcode</div><button type="button" class="btn pri" id="lkDone">Done</button></div></div>
+<script>
+/* ---- Lookup: create an order from scanned items or a saved order PDF ---- */
+function lkCount(){const n=OTC.filter(x=>CI.has(x.c)).length,b=$('lkOrder');b.textContent=n?'Create order ('+n+' item'+(n===1?'':'s')+')':'No items in stock list';b.disabled=!n}
+function lkEmbed(doc,list,order){
+  try{const d={i:list.map(([r,q,p,dc])=>[String(r[0]),String(q||''),String(p||''),String(dc||'')]),acc:order.acc||'',vat:!!order.vat,bill:{v:BILL.v,t:BILL.t}};
+    doc.setProperties({title:'UPF Order',keywords:'UPFORDER:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))})}catch(e){}
+}
+let LKINFO=null;
+async function lkReadSaved(file){
+  const lib=await loadPdfJs(),doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const m=await doc.getMetadata().catch(()=>null),k=m&&m.info&&m.info.Keywords;
+  if(!k||k.indexOf('UPFORDER:')!==0)return null;
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(k.slice(9).trim()))));
+    LKINFO={acc:d.acc,vat:d.vat,bill:d.bill};
+    return d.i.map(([c,q,p,dc])=>({c,q,p,d:dc}))}catch(e){return null}
+}
+$('lkOrder').onclick=()=>{
+  const items=OTC.filter(x=>CI.has(x.c));if(!items.length)return;
+  const skipped=OTC.length-items.length;
+  if(!drPark())return;
+  const info=LKINFO;
+  ORDACC=info&&acctAll().some(a=>a.acc===info.acc)?info.acc:'';ORDASKED=true;ORDPFHIST=false;
+  for(const x of items){
+    SEL.set(x.c,x.q||'');
+    if(x.p)PRICE.set(x.c,String(x.p));
+    if(Number(x.d)>0)DISCOUNT.set(x.c,String(x.d));
+    if(!x.p&&ORDACC)cpApplyOne(x.c);
+  }
+  BILL=Object.assign({v:'',t:'p'},info&&info.bill);billSave();
+  savePrice();saveDiscount();saveOrderMeta();saveSel();ordSave();
+  if(info)setVat(info.vat!==false);
+  tray();try{run()}catch(e){}showOrder();
+  toast('Order created'+(skipped?' \u00b7 '+skipped+' not in stock list, left out':''),3500);
+};
+$('otClear').addEventListener('click',()=>{LKINFO=null});
+
+/* ---- live camera barcode scanner ---- */
+let lkStream=null,lkZx=null,lkTimer=0,lkOn=false,lkPrev='',lkPrevAt=0;
+function lkMatch(raw){
+  const t=String(raw).trim(),d=t.replace(/\D/g,''),z=d.replace(/^0+/,'');
+  const tries=[t,d,z.padStart(11,'0'),d.slice(0,-1),z.slice(0,-1).padStart(11,'0'),d.slice(1,-1)];
+  for(const c of tries)if(c&&CI.has(c))return c;
+  const s=smartCode(t);return s&&CI.has(s.c)?s.c:null;
+}
+function lkHit(raw){
+  const now=Date.now();if(raw===lkPrev&&now-lkPrevAt<2500){lkPrevAt=now;return}
+  lkPrev=raw;lkPrevAt=now;
+  const c=lkMatch(raw),had=c&&OTC.some(x=>x.c===c);
+  if(!had){otMerge([{c:c||raw,q:''}]);otRender()}
+  $('lkLast').textContent=c?(had?'Already added: ':'\u2713 Added: ')+R[CI.get(c)][1]+' ('+c+')':'Not in stock list: '+raw;
+  if(navigator.vibrate)navigator.vibrate(c?60:[60,60,60]);
+}
+function lkStop(){lkOn=false;clearTimeout(lkTimer);if(lkZx){try{lkZx.reset()}catch(e){}lkZx=null}if(lkStream){lkStream.getTracks().forEach(t=>t.stop());lkStream=null}$('lkVid').srcObject=null;$('lkCam').hidden=true}
+async function lkStart(){
+  if(!R.length){toast('Upload the stock PDF first',3000);return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){otMsg('Live camera is not available here. Open the page over https in Chrome or Safari, or use Take photo.','err');return}
+  lkOn=true;lkPrev='';$('lkCam').hidden=false;$('lkLast').textContent='Starting camera...';
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+    if(!lkOn){st.getTracks().forEach(t=>t.stop());return}
+    lkStream=st;const v=$('lkVid');
+    if('BarcodeDetector' in window){
+      v.srcObject=st;await v.play();
+      const det=new BarcodeDetector();
+      const tick=async()=>{if(!lkOn)return;try{const f=await det.detect(v);if(f.length&&lkOn)lkHit(f[0].rawValue)}catch(e){}lkTimer=setTimeout(tick,200)};tick();
+    }else{
+      if(!window.ZXing)await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=()=>bad(new Error('offline'));document.head.appendChild(s)});
+      if(!lkOn)return;
+      lkZx=new ZXing.BrowserMultiFormatReader();
+      await lkZx.decodeFromStream(st,v,r=>{if(r&&lkOn)lkHit(r.getText())});
+    }
+    $('lkLast').textContent='Point the camera at a barcode';
+  }catch(e){lkStop();otMsg(e&&e.message==='offline'?'Could not load the scanner. Check your internet.':'Could not open the camera. Allow camera access and try again.','err')}
+}
+$('lkScan').onclick=lkStart;$('lkDone').onclick=lkStop;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lkOn)lkStop()});
+
+/* ---- Auto-save: the current order is always kept as a draft ---- */
+const LKDRK='upf_curdraft';let LKDR='',lkT=0;try{LKDR=localStorage.getItem(LKDRK)||''}catch(e){}
+function lkSetDr(id){LKDR=id;try{localStorage.setItem(LKDRK,id)}catch(e){}}
+function autoSave(){
+  clearTimeout(lkT);
+  if(!SEL.size){if(LKDR){drPut(drAll().filter(x=>x.id!==LKDR));lkSetDr('')}return true}
+  if(!LKDR)lkSetDr(Date.now()+''+Math.floor(Math.random()*1000));
+  const o=m=>Object.fromEntries(m);
+  return drPut([{id:LKDR,at:Date.now(),acc:ORDACC,sel:o(SEL),price:o(PRICE),disc:o(DISCOUNT),meta:o(ORDERMETA),bill:{v:BILL.v,t:BILL.t},vat:ORDVAT},...drAll().filter(x=>x.id!==LKDR)]);
+}
+const lkLater=()=>{clearTimeout(lkT);lkT=setTimeout(autoSave,300)};
+{const w=f=>function(){const r=f.apply(this,arguments);lkLater();return r};
+savePrice=w(savePrice);saveDiscount=w(saveDiscount);saveOrderMeta=w(saveOrderMeta);saveSel=w(saveSel);billSave=w(billSave);ordSave=w(ordSave);setVat=w(setVat);}
+drPark=function(){
+  if(!SEL.size)return true;
+  if(!autoSave())return false;
+  lkSetDr('');SEL.clear();PRICE.clear();DISCOUNT.clear();ORDERMETA.clear();BILL.v='';billSave();
+  savePrice();saveDiscount();saveOrderMeta();saveSel();ORDACC='';ORDASKED=false;ORDPFHIST=false;ordSave();tray();try{run()}catch(e){}
+  return true;
+};
+{const open=drOpen;drOpen=function(id){
+  if(!drAll().some(x=>x.id===id)||!drPark())return;
+  const rec=drAll().find(x=>x.id===id);open(id);lkSetDr(id);drPut([rec,...drAll().filter(x=>x.id!==id)]);ordRender();
+}}
+{const html=drHtml;drHtml=function(){
+  const all=drAll,rest=all().filter(x=>x.id!==LKDR);drAll=()=>rest;
+  try{return (SEL.size?'<div class="otprs" style="text-align:center">\u2713 Draft saved automatically</div>':'')+html()}finally{drAll=all}
+}}
+window.addEventListener('pagehide',autoSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSave()});
+if(SEL.size)autoSave();
+</script>
 </body>
 </html>
 
