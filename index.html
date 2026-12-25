@@ -377,7 +377,10 @@ body[data-theme="dark"] .site{color:var(--mut)}
 .otr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-bottom:6px}
 .otc{font:600 14px ui-monospace,Menlo,Consolas,monospace;color:var(--ac)}.otr.unk .otc{color:#b45309}
 .otd{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.otr.unk .otd{color:#b45309}
-.otq{font-weight:700}.otb{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}.otb.in{background:var(--okbg);color:var(--ok)}.otb.out{background:#fde8e8;color:#c81e1e}.otb.unk{background:#fef3c7;color:#b45309}.otr{grid-template-columns:auto 1fr auto auto}.chip.on{background:var(--ac);color:var(--card);border-color:var(--ac)}.otmorebtn{display:flex;gap:8px;justify-content:center;margin:10px 0}.otmore{text-align:center;color:var(--mut);font-size:13px;padding:8px}
+.otq{font-weight:700}.otb{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}.otb.in{background:var(--okbg);color:var(--ok)}.otb.out{background:#fde8e8;color:#c81e1e}.otb.unk{background:#fef3c7;color:#b45309}.otr{grid-template-columns:auto 1fr auto auto}
+#otList .otr{grid-template-columns:1fr auto auto}#otList .otc{grid-column:1/3;grid-row:1}#otList .otd{grid-column:1/-1;grid-row:2}#otList .otb{grid-column:1;grid-row:3;justify-self:start}#otList .otq{grid-column:2/-1;grid-row:3;justify-self:end}
+#otList .otr .otd{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow-wrap:anywhere}
+.otx{grid-column:3;grid-row:1;justify-self:end;width:32px;height:32px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer}.chip.on{background:var(--ac);color:var(--card);border-color:var(--ac)}.otmorebtn{display:flex;gap:8px;justify-content:center;margin:10px 0}.otmore{text-align:center;color:var(--mut);font-size:13px;padding:8px}
 #otTxt{width:100%;min-height:130px;margin:0 0 10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:13px ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:560px){.otbtns .btn{flex:1 1 45%}.otbtns .btn.pri{flex:1 1 100%}}
 .otpc{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
@@ -587,6 +590,10 @@ body.navhide #tray{bottom:calc(10px + env(safe-area-inset-bottom))!important}
  #tiles .tile.all *{color:var(--tx)!important}
  #tiles .tile.all:hover{border-color:var(--ac)!important}
 }
+#pv .pp-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}#pv .pp-foot .pp-tot{margin-left:auto}#pv .pp-foot .pp-s{margin:0;padding:0}
+#ov,#pv{backdrop-filter:none!important}
+#ov .mb,#pv .order-view{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#ov .mb .acts{position:sticky;bottom:-16px;z-index:2;background:var(--card);margin:8px -16px -16px!important;padding:10px 16px 16px!important;border-top:1px solid var(--bd)}
 </style><style id="upf-motion">
 .emptybox .eico svg{width:76px;height:86px;display:block;margin:0 auto 6px;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .eico .pg,.eico .fold{stroke:var(--mut);stroke-width:2.5}
@@ -1045,7 +1052,7 @@ async function iaPdf(){
   const healthy=rows.filter(r=>r.Quantity>th).length,low=rows.filter(r=>r.Quantity>0&&r.Quantity<=th).length,out=rows.filter(r=>r.Quantity<=0).length;
   const categories=new Map();rows.forEach(r=>categories.set(r.Category,(categories.get(r.Category)||0)+1));
   const navy=[20,39,59],teal=[20,112,91],muted=[100,116,139],line=[225,231,237];
-  function header(pageTitle){doc.setFillColor(...teal);doc.rect(0,29,W,0.8,'F');doc.setTextColor(30,41,59);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('UPF INTERNATIONAL',margin,13);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('INVENTORY MANAGEMENT  /  '+pageTitle.toUpperCase(),margin,21);doc.setFontSize(8);doc.text('CONFIDENTIAL  •  INTERNAL USE',W-margin,14,{align:'right'});doc.setTextColor(30,41,59)}
+  function header(pageTitle){doc.setFillColor(...teal);doc.rect(0,29,W,0.8,'F');doc.setTextColor(30,41,59);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('STOCK REPORT',margin,13);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('INVENTORY MANAGEMENT  /  '+pageTitle.toUpperCase(),margin,21);doc.setFontSize(8);doc.text('CONFIDENTIAL  •  INTERNAL USE',W-margin,14,{align:'right'});doc.setTextColor(30,41,59)}
   function footer(n,totalPages){doc.setDrawColor(...line);doc.line(margin,H-11,W-margin,H-11);doc.setFontSize(7);doc.setTextColor(...muted);if(n===totalPages)doc.text('Generated '+now.toLocaleString()+'  |  Source: current catalogue view',margin,H-6);doc.text('Page '+n+' of '+totalPages,W-margin,H-6,{align:'right'})}
   function pie(cx,cy,r,parts){let a=-Math.PI/2;parts.forEach(p=>{if(!p.value)return;let sweep=p.value/Math.max(1,rows.length)*Math.PI*2;let pts=[[0,0]];let steps=Math.max(3,Math.ceil(sweep/(Math.PI/24)));for(let i=0;i<=steps;i++){let q=a+sweep*i/steps;pts.push([r*Math.cos(q),r*Math.sin(q)])}const lines=pts.slice(1).map((pt,i)=>[pt[0]-(i?pts[i][0]:0),pt[1]-(i?pts[i][1]:0)]);doc.setFillColor(...p.color);doc.lines(lines,cx,cy,[1,1],'F',true);a+=sweep})}
   header('Executive stock report');
@@ -1841,7 +1848,7 @@ async function otOcrPdf(file,onMsg){
 function otMerge(list){
   const seen=new Map(OTC.map(x=>[x.c,x]));
   list.forEach(x=>{
-    if(seen.has(x.c)){OTD++;const o=seen.get(x.c);if(!o.q&&x.q)o.q=x.q;if(!o.p&&x.p){o.p=x.p;o.d=x.d}if(o.flag&&!x.flag)o.flag=''}
+    if(seen.has(x.c)){OTD++;const o=seen.get(x.c);if(x.saved){o.q=x.q;o.p=x.p;o.d=x.d}if(!o.q&&x.q)o.q=x.q;if(!o.p&&x.p){o.p=x.p;o.d=x.d}if(o.flag&&!x.flag)o.flag=''}
     else{const n={c:x.c,q:x.q,p:x.p,d:x.d,flag:x.flag||'',raw:x.raw||'',sugg:x.sugg,text:x.text};OTC.push(n);seen.set(x.c,n)}
   });
 }
@@ -1852,10 +1859,8 @@ function otRender(){
   const n=OTC.length;$('otOut').hidden=!n;if(!n)return;
   const cnt={in:0,out:0,unk:0};OTC.forEach(x=>cnt[otStat(x)]++);
   $('otSum').innerHTML='<b>'+n.toLocaleString()+' code'+(n===1?'':'s')+' found</b>'+(OTD?' &middot; '+OTD.toLocaleString()+' repeated removed':'')
-    +' &middot; <span style="color:var(--ok);font-weight:600">'+cnt.in.toLocaleString()+' in stock</span>'
-    +' &middot; <span style="color:#c81e1e;font-weight:600">'+cnt.out.toLocaleString()+' out of stock</span>'
     +(cnt.unk?' &middot; <span class="otwarn">'+cnt.unk.toLocaleString()+' not in current list</span>':'');
-  const F=[['all','All ('+n.toLocaleString()+')'],['in','In stock ('+cnt.in.toLocaleString()+')'],['out','Out of stock ('+cnt.out.toLocaleString()+')']];
+  const F=[['all','All ('+n.toLocaleString()+')']];
   if(cnt.unk)F.push(['unk','Not in list ('+cnt.unk.toLocaleString()+')']);const nchk=OTC.filter(x=>x.flag).length;if(nchk)F.push(['chk','Please check ('+nchk.toLocaleString()+')']);
   $('otFilt').innerHTML=F.map(f=>'<button type="button" class="chip'+(OTF===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>').join('');
   $('otFilt').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{OTF=c.dataset.f;OTMAX=300;otRender()});
@@ -1864,8 +1869,9 @@ function otRender(){
   $('otList').innerHTML=V.slice(0,OTMAX).map(x=>{const r=CI.has(x.c)?R[CI.get(x.c)]:null,st=otStat(x);
     const q=r?(Number(r[3])||0):0;
     const badge=st==='in'?'<span class="otb in">In stock: '+q.toLocaleString()+' '+esc(r[4]||'')+'</span>':st==='out'?'<span class="otb out">Out of stock</span>':'<span class="otb unk">Not in list</span>';
-    return '<div class="otr'+(r?'':' unk')+'"><b class="otc">'+esc(x.text?'No barcode':x.c)+'</b><span class="otd">'+(r?esc(r[1]):esc(x.sugg?x.raw.replace(/\s+/g,' '):'Not in current list'))+'</span>'+badge+'<span class="otq">'+esc(x.q)+'</span>'+(x.sugg&&x.sugg.length&&!r?'<div style="grid-column:1/-1;display:grid;gap:6px;margin-top:4px"><small style="color:#b45309">Tap the correct item:</small>'+x.sugg.map(c=>{const s=R[CI.get(c)],n=Number(s[3])||0;return '<button type="button" class="btn" style="text-align:left" data-k="'+esc(x.c)+'" data-p="'+esc(c)+'">'+esc(s[1])+' '+esc(s[2]||'')+'<br><small>'+esc(c)+' · '+(n>0?'In stock '+n.toLocaleString():'Out of stock')+'</small></button>'}).join('')+'</div>':'')+(x.flag&&x.flag!=='pick'?'<span style="grid-column:1/-1;font-size:12px;color:#b45309">'+(x.flag==='fixed'?'Code corrected from '+esc(x.raw)+' - please check':x.flag==='check'?'Code and description do not match - please check':'Matched by description - please check')+'</span>':'')+'</div>'}).join('')
+    return '<div class="otr'+(r?'':' unk')+'"><b class="otc">'+esc(x.text?'No barcode':x.c)+'</b><span class="otd">'+(r?esc(r[1]):esc(x.sugg?x.raw.replace(/\s+/g,' '):'Not in current list'))+'</span>'+(r?'':badge)+'<span class="otq">Qty: '+esc(x.q||'-')+(x.q&&r?' '+esc(r[4]||''):'')+'</span><button type="button" class="otx" data-x="'+esc(x.c)+'" aria-label="Remove item">&#10005;</button>'+(x.sugg&&x.sugg.length&&!r?'<div style="grid-column:1/-1;display:grid;gap:6px;margin-top:4px"><small style="color:#b45309">Tap the correct item:</small>'+x.sugg.map(c=>{const s=R[CI.get(c)],n=Number(s[3])||0;return '<button type="button" class="btn" style="text-align:left" data-k="'+esc(x.c)+'" data-p="'+esc(c)+'">'+esc(s[1])+' '+esc(s[2]||'')+'<br><small>'+esc(c)+' · '+(n>0?'In stock '+n.toLocaleString():'Out of stock')+'</small></button>'}).join('')+'</div>':'')+(x.flag&&x.flag!=='pick'?'<span style="grid-column:1/-1;font-size:12px;color:#b45309">'+(x.flag==='fixed'?'Code corrected from '+esc(x.raw)+' - please check':x.flag==='check'?'Code and description do not match - please check':'Matched by description - please check')+'</span>':'')+'</div>'}).join('')
     +(V.length>OTMAX?'<div class="otmore">Showing '+OTMAX.toLocaleString()+' of '+V.length.toLocaleString()+'</div><div class="otmorebtn"><button type="button" class="btn" id="otMore">Show more</button><button type="button" class="btn" id="otAll">Show all '+V.length.toLocaleString()+'</button></div>':'');
+  $('otList').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{OTC=OTC.filter(x=>x.c!==b.dataset.x);if(!otView().length)OTF='all';if(!OTC.length){OTD=0;LKINFO=null;otMsg('')}otRender()});
   $('otList').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>otPick(b.dataset.k,b.dataset.p));
   const m=$('otMore');if(m)m.onclick=()=>{OTMAX+=300;otRender()};
   const al=$('otAll');if(al)al.onclick=()=>{OTMAX=1e9;otRender()};
@@ -2222,7 +2228,7 @@ function openOrder(){
       if(o.sig&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>{sx.drawImage(im,0,0,sg.width,sg.height);signed=true};im.src=o.sig}}
   }catch(e){}
   if(ORDACC){$('oa').value=ORDACC;OAFROM=true}
-  acctFillSelect();cpOrderHint();$('ov').hidden=false;
+  acctFillSelect();cpOrderHint();$('ov').hidden=false;loadJsPdf().catch(()=>{});const mb=$('ov').querySelector('.mb');if(mb)mb.scrollTop=0;
 }
 function closePv(){$('pv').hidden=true}
 function previewPdf(){
@@ -2239,11 +2245,11 @@ function previewPdf(){
   const sub=Math.round(total*100)/100,vt=Math.round(vsum*100)/100;
   const bc=billCalc(bbase,vsum,vo),ln=(l,v)=>'<div>'+l+' (AED): <b>'+v+'</b></div>';
   const tot=!any?'':(vo||bc.d?ln('Subtotal',cpF(bc.sub)):'')+(bc.d?ln(bc.lab,'- '+cpF(bc.d)):'')+(vo?ln('VAT 5%',cpF(bc.vat)):'')+'<div class="g">'+(vo?'Total incl. VAT':'Total')+' (AED): <b>'+cpF(bc.g)+'</b></div>';
-  $('orderView').innerHTML='<div class="paper"><div class="pp-h"><div><b>UPF INTERNATIONAL (L.L.C)</b><span>ORDER FORM</span></div><div class="pp-d">Created: '+esc(fmtDate(new Date()))+'</div></div>'
+  $('orderView').innerHTML='<div class="paper"><div class="pp-h"><div><b>ORDER FORM</b></div><div class="pp-d">Created: '+esc(fmtDate(new Date()))+'</div></div>'
    +'<div class="pp-m"><div><span>Account No.</span><b>'+esc(acc||'-')+'</b></div><div><span>Sales Code</span><b>'+esc(sales||'-')+'</b></div>'+(place?'<div class="w"><span>Place</span><b>'+esc(place)+'</b></div>':'')+'</div>'
    +(note?'<div class="pp-n"><span>Notes</span> '+esc(note)+'</div>':'')
    +'<div class="pp-w"><table class="pp-t"><thead><tr><th>#</th><th>Code</th><th>Description</th><th>Packing</th><th>Qty</th><th>UOM</th><th>Price</th><th>Disc %</th><th>'+(cols?'Net amt':'Net amount')+'</th>'+(cols?'<th>VAT 5%</th><th>Total</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
-   +'<div class="pp-tot">'+tot+'</div><div class="pp-s"><span>Signature</span>'+(sig?'<img src="'+sig+'" alt="">':'<i></i>')+'</div></div>'
+   +'<div class="pp-foot"><div class="pp-s"><span>Signature</span>'+(sig?'<img src="'+sig+'" alt="">':'<i></i>')+'</div><div class="pp-tot">'+tot+'</div></div></div>'
    +'<p class="order-note">Tap a code to copy it. Preview of the order PDF. Page breaks in the downloaded file may differ slightly.</p>';
   $('pvd').textContent=dlg?'Download PDF':'Add details & download PDF';$('pv').hidden=false;
 }
@@ -2251,7 +2257,7 @@ function setVat(v){ORDVAT=v;$('ovat').checked=v;$('pvat').checked=v;if(!$('pv').
 $('orderView').addEventListener('click',e=>{const c=e.target.closest('.pp-t td.mono');if(c)copyCode(c.textContent.trim())});
 $('opv').onclick=previewPdf;$('pvd').onclick=()=>{$('pv').hidden=true;if(!$('ov').hidden)$('ogo').click();else openOrder()};
 $('ovat').onchange=()=>setVat($('ovat').checked);$('pvat').onchange=()=>setVat($('pvat').checked);
-$('pd').onclick=previewPdf;$('pvc').onclick=closePv;$('pvd').onclick=()=>{closePv();openOrder()};
+$('pd').onclick=previewPdf;$('pvc').onclick=closePv;$('pvd').onclick=()=>{closePv();if($('ov').hidden)openOrder();else $('ogo').click()};
 $('ocn').onclick=()=>{$('ov').hidden=true};
 function fmtDate(d){const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function orderFileName(order){
@@ -2278,8 +2284,7 @@ function buildPdf(jsPDF,list,order){
     font(vatOn?6:6.8,INK,'bold');let x=M;LB.forEach((t,i)=>{put(t,i,x,y+5.2);x+=CW[i]});y+=8;
   }
   const room=h=>{if(y+h>H-14){doc.addPage();y=M;return false}return true};
-  font(15,INK,'bold');doc.text('UPF INTERNATIONAL (L.L.C)',M,y+5);
-  font(8.5,RED,'bold');doc.text('ORDER FORM',M,y+10.5);
+  font(15,INK,'bold');doc.text('ORDER FORM',M,y+8);
   font(8.5,MUT);doc.text('Created: '+order.date,R,y+5,{align:'right'});
   doc.setDrawColor(...NAVY);doc.setLineWidth(0.6);doc.line(M,y+14,R,y+14);y+=18;
   const meta=(label,val,x,w)=>{box(x,y,w,12);font(6.5,MUT);doc.text(label,x+3,y+4.5);font(9,INK,'bold');doc.text(String(val||'-'),x+3,y+9.2,{maxWidth:w-6})};
@@ -2305,20 +2310,22 @@ function buildPdf(jsPDF,list,order){
     let x=M;ls.forEach((l,i)=>{font(fs,INK,i===1?'bold':'normal','helvetica');put(l,i,x,y+4.8);x+=CW[i]});
     doc.setDrawColor(...LINE);doc.setLineWidth(0.2);doc.line(M,y+h,R,y+h);y+=h;
   });
+  let footed=false;
+  const sign=(yy)=>{font(9,TXT);doc.text('Signature',M,yy);
+    if(order.sig){try{doc.addImage(order.sig,'PNG',M+19,yy-14,45,18)}catch(e){}}
+    else{doc.setDrawColor(152,162,179);doc.line(M+19,yy+1,M+75,yy+1)}};
   if(anyAmt){
     const c=billCalc(bbase,vsum,vat5),L=[];
     if(vat5||c.d)L.push(['Subtotal (AED):',c.sub]);if(c.d)L.push([c.lab+' (AED):',-c.d]);if(vat5)L.push(['VAT 5% (AED):',c.vat]);
-    const w=82,x=R-w,h=L.length*6+(L.length?14:13);y+=5;room(h);box(x,y,w,h);
+    const w=82,x=R-w,h=L.length*6+(L.length?14:13);y+=5;room(Math.max(h,20));box(x,y,w,h);
+    sign(y+Math.max(h,20)-4);footed=true;
     const line=(l,v,yy,size,style)=>{font(size,style?INK:TXT,style);doc.text(l,x+4,yy);doc.text(v,R-4,yy,{align:'right'})};
     L.forEach((t,i)=>line(t[0],(t[1]<0?'- ':'')+fmt(Math.abs(t[1])),y+6+i*6,9));
     if(L.length){doc.setDrawColor(...LINE);doc.line(x+4,y+h-10,R-4,y+h-10)}
     line(vat5?'Total incl. VAT (AED):':'Total (AED):',fmt(c.g),y+h-4,11,'bold');
     y+=h;
   }
-  y+=6;room(24);y+=18;
-  font(9,TXT);doc.text('Signature',M,y);
-  if(order.sig){try{doc.addImage(order.sig,'PNG',M+19,y-14,45,18)}catch(e){}}
-  else{doc.setDrawColor(152,162,179);doc.line(M+19,y+1,M+75,y+1)}
+  if(!footed){y+=6;room(24);y+=18;sign(y)}
   lkEmbed(doc,list,order);
   const n=doc.getNumberOfPages();
   for(let p=1;p<=n;p++){doc.setPage(p);font(8,MUT);doc.text('Page '+p+' of '+n,R,H-6,{align:'right'})}
@@ -2341,7 +2348,7 @@ $('ogo').onclick=async()=>{
   const b=$('ogo');b.disabled=true;b.textContent='Creating PDF...';
   pfLoad(1);
   try{
-    const lib=await loadJsPdf();await new Promise(r=>setTimeout(r,350));
+    const lib=await loadJsPdf();await new Promise(r=>setTimeout(r,60));
     const doc=buildPdf(lib.jsPDF,list,order);
     const d=new Date(),p=n=>String(n).padStart(2,'0');
     doc.save(orderFileName(order));
@@ -3141,7 +3148,7 @@ async function lkReadSaved(file){
   if(!k||k.indexOf('UPFORDER:')!==0)return null;
   try{const d=JSON.parse(decodeURIComponent(escape(atob(k.slice(9).trim()))));
     LKINFO={acc:d.acc,vat:d.vat,bill:d.bill};
-    return d.i.map(([c,q,p,dc])=>({c,q,p,d:dc}))}catch(e){return null}
+    return d.i.map(([c,q,p,dc])=>({c,q,p,d:dc,saved:true}))}catch(e){return null}
 }
 $('lkOrder').onclick=()=>{
   const items=OTC.filter(x=>CI.has(x.c));if(!items.length)return;
