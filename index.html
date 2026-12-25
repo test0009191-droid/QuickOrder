@@ -2254,6 +2254,12 @@ $('ovat').onchange=()=>setVat($('ovat').checked);$('pvat').onchange=()=>setVat($
 $('pd').onclick=previewPdf;$('pvc').onclick=closePv;$('pvd').onclick=()=>{closePv();openOrder()};
 $('ocn').onclick=()=>{$('ov').hidden=true};
 function fmtDate(d){const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function orderFileName(order){
+  const clean=t=>String(t||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim();
+  const n=[clean(String(order.place||'').split(',')[0]),clean(order.acc)].filter(Boolean).join(' - ');
+  const d=new Date(),p=v=>String(v).padStart(2,'0');
+  return (n||'UPF-order-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()))+'.pdf';
+}
 function buildPdf(jsPDF,list,order){
   // Same look as the on-screen preview. list: [[row, qty, price, discount, meta], ...]
   const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -2338,7 +2344,7 @@ $('ogo').onclick=async()=>{
     const lib=await loadJsPdf();await new Promise(r=>setTimeout(r,350));
     const doc=buildPdf(lib.jsPDF,list,order);
     const d=new Date(),p=n=>String(n).padStart(2,'0');
-    doc.save('UPF-order-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.pdf');
+    doc.save(orderFileName(order));
     $('ov').hidden=true;pfLoad(2);
     if(missing>0)toast(missing+' selected code(s) not in the current list were left out');
   }catch(e){pfLoad(0);toast(e&&e.message==='offline'?'Could not load the PDF tool. Check your internet.':'Could not create the PDF')}
@@ -3068,7 +3074,7 @@ document.addEventListener('visibilitychange',upfStamp);
     const base=billBase(list),f=billFrac(base),vsum=list.reduce((t,[r,q,p,d])=>t+(p!==''&&Number(q)>0?Math.round(Math.round(q*p*(1-(Number(d)||0)/100)*(1-f)*100)/100*5)/100:0),0),tot=billCalc(base,vsum,order.vat).g;
     const title='UPF order'+(order.acc?' '+order.acc:''),text=title+(order.place?' - '+order.place:'')+'\n'+list.length+' item'+(list.length>1?'s':'')+(base?'\nTotal: AED '+cpF(tot):'');
     try{
-      const lib=await loadJsPdf(),doc=buildPdf(lib.jsPDF,list,order),name='UPF-order-'+new Date().toISOString().slice(0,10)+'.pdf';
+      const lib=await loadJsPdf(),doc=buildPdf(lib.jsPDF,list,order),name=orderFileName(order);
       const file=new File([doc.output('blob')],name,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text});return}
       doc.save(name);toast('PDF downloaded. Attach it to your message.',5000);
